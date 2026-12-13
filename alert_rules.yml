@@ -1,0 +1,51 @@
+groups:
+  - name: resource-usage
+    rules:
+      - alert: HighCPUUsage
+        expr: cpu_usage_percent{scope=~"host|container",exported_scope=""} > 80
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: High CPU usage on {{ $labels.scope }}
+          description: CPU is {{ $value | printf "%.1f" }}% on {{ $labels.scope }} (threshold 80%).
+      - alert: HighRAMUsage
+        expr: ram_usage_percent{scope=~"host|container",exported_scope=""} > 90
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: High RAM usage on {{ $labels.scope }}
+          description: RAM is {{ $value | printf "%.1f" }}% on {{ $labels.scope }} (threshold 90%).
+      - alert: HighDiskUsage
+        expr: disk_usage_percent{scope=~"host|container",exported_scope=""} > 90
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: High disk usage on {{ $labels.scope }}
+          description: Disk {{ $labels.path }} is {{ $value | printf "%.1f" }}% full on {{ $labels.scope }}.
+      - alert: CpuMonitorDown
+        expr: up{job="cpu-monitor",scope=""} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: Container monitor is unreachable
+          description: Prometheus has been unable to scrape the container monitor for 30 seconds.
+      - alert: WindowsHostMonitorDown
+        expr: up{job="windows-host",scope=""} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: Windows host monitor is unreachable
+          description: Start start-host-monitor.ps1 and check Windows Firewall if this remains down.
+      - alert: CpuMetricCollectionFailed
+        expr: cpu_monitor_collection_success{scope=~"host|container",exported_scope=""} == 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: Metric collection failed on {{ $labels.scope }}
+          description: The {{ $labels.scope }} exporter is running but cannot collect one or more system metrics.
